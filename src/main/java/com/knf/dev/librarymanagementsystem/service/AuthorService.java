@@ -1,24 +1,27 @@
 package com.knf.dev.librarymanagementsystem.service;
 
-import java.util.List;
+package com.knf.dev.librarymanagementsystem.service;
 
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
 import com.knf.dev.librarymanagementsystem.entity.Author;
+
+package com.knf.dev.librarymanagementsystem;
+
+import java.util.List;
 
 public interface AuthorService {
 
-	public List<Author> findAllAuthors();
+    List<Author> findAllAuthors();
 
-	public Author findAuthorById(Long id);
+    Author findAuthorById(Long id);
 
-	public void createAuthor(Author author);
+    void createAuthor(Author author);
 
-	public void updateAuthor(Author author);
+    void updateAuthor(Author author);
 
-	public void deleteAuthor(Long id);
+    void deleteAuthor(Long id);
 
-	public Page<Author> findPaginated(Pageable pageable);
-
+    Page<Author> findPaginated(Pageable pageable);
 }

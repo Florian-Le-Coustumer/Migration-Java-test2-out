@@ -1,62 +1,91 @@
 package com.knf.dev.librarymanagementsystem.entity;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.ManyToMany;
-import javax.persistence.Table;
+package com.knf.dev.librarymanagementsystem;
+
+import jakarta.persistence.*;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "categories")
-public class Category {
+class Category {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
-	private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
 
-	@Column(name = "name", length = 50, nullable = false, unique = true)
-	private String name;
+    @Column(name = "name", length = 50, nullable = false, unique = true)
+    private String name;
 
-	@ManyToMany(fetch = FetchType.LAZY, cascade = { CascadeType.PERSIST, CascadeType.MERGE }, mappedBy = "categories")
-	private Set<Book> books = new HashSet<Book>();
+    @ManyToMany(fetch = FetchType.LAZY, cascade = { CascadeType.PERSIST, CascadeType.MERGE }, mappedBy = "categories")
+    private Set<Book> books = new HashSet<Book>();
 
-	public Category(String name) {
-		this.name = name;
-	}
+    package com.knf.dev.librarymanagementsystem;
 
-	public Long getId() {
-		return id;
-	}
+    public class Category extends Superclass {
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+        public Category() {
+            super();
+        }
+        
+    }
 
-	public String getName() {
-		return name;
-	}
+    package com.knf.dev.librarymanagementsystem;
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public class Category {
+        // Instance variable to store the name of the category
+        private String name;
 
-	public Set<Book> getBooks() {
-		return books;
-	}
+        // Constructor for the Category class
+        public Category(String name) {
+            // Assign the parameter name to the instance variable name
+            this.name = name;
+        }
+    }
 
-	public void setBooks(Set<Book> books) {
-		this.books = books;
-	}
+        private Set<Book> books = new HashSet<>();
 
-	public Category() {
-		super();
-	}
+        public Set<Book> getBooks() {
+            return books;
+        }
 
+        private Long id;
+
+        public Long getId() {
+            return id;
+        }
+
+        private String name;
+
+        public Agent(String initialName) {
+            this.name = initialName;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        private Set<Book> books;
+
+        public void setBooks(Set<Book> books) {
+            this.books = books;
+        }
+
+        private Long id;
+
+        public void setId(Long id) {
+            this.id = id;
+        }
+
+        private String name;
+
+        public void setName(String name) {
+            this.name = name;
+        }
 }

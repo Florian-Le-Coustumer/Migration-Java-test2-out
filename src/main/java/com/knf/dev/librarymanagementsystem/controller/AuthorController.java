@@ -1,96 +1,107 @@
 package com.knf.dev.librarymanagementsystem.controller;
 
-import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import jakarta.validation.Valid;
+import java.util.List;
+import java.util.Optional;
 
-import com.knf.dev.librarymanagementsystem.entity.Author;
-import com.knf.dev.librarymanagementsystem.service.AuthorService;
+package com.knf.dev.librarymanagementsystem;
+
+import org.springframework.stereotype.Controller;
 
 @Controller
 public class AuthorController {
+    
+    private final AuthorService authorService;
 
-	private final AuthorService authorService;
+    public AuthorController(AuthorService authorService) {
+        this.authorService = authorService;
+    }
 
-	public AuthorController(AuthorService authorService) {
-		this.authorService = authorService;
-	}
+    package com.knf.dev.librarymanagementsystem;
 
-	@RequestMapping("/authors")
-	public String findAllAuthors(Model model, @RequestParam("page") Optional<Integer> page,
-			@RequestParam("size") Optional<Integer> size) {
+    public class AuthorController {
+        private final AuthorService authorService;
 
-		var currentPage = page.orElse(1);
-		var pageSize = size.orElse(5);
-		var bookPage = authorService.findPaginated(PageRequest.of(currentPage - 1, pageSize));
+        public AuthorController(AuthorService authorService) {
+            this.authorService = authorService;
+        }
+    }
 
-		model.addAttribute("authors", bookPage);
+        function createAuthor(author, result, model) {
+            // Check for validation errors
+            if (result.hasErrors()) {
+                // Return the view name to display the form again
+                return "add-author";
+            }
 
-		int totalPages = bookPage.getTotalPages();
-		if (totalPages > 0) {
-			var pageNumbers = IntStream.rangeClosed(1, totalPages).boxed().collect(Collectors.toList());
-			model.addAttribute("pageNumbers", pageNumbers);
-		}
-		return "list-authors";
-	}
+            // Call the service to create the author
+            authorService.createAuthor(author);
 
-	@RequestMapping("/author/{id}")
-	public String findAuthorById(@PathVariable("id") Long id, Model model) {
+            // Retrieve all authors and add to the model
+            model.addAttribute("author", authorService.findAllAuthors());
 
-		model.addAttribute("author", authorService.findAuthorById(id));
-		return "list-author";
-	}
+            // Redirect to the authors list view
+            return "redirect:/authors";
+        }
 
-	@GetMapping("/addAuthor")
-	public String showCreateForm(Author author) {
-		return "add-author";
-	}
+        @RequestMapping(value = "/authors/{id}", method = RequestMethod.DELETE)
+        public String deleteAuthor(@PathVariable Long id, Model model) {
+            authorService.deleteAuthor(id);
+            var authorsList = authorService.findAllAuthors();
+            model.addAttribute("author", authorsList);
+            return "redirect:/authors";
+        }
 
-	@RequestMapping("/add-author")
-	public String createAuthor(Author author, BindingResult result, Model model) {
-		if (result.hasErrors()) {
-			return "add-author";
-		}
+        public String findAllAuthors(Model model, Optional<Integer> page, Optional<Integer> size) {
+            int currentPage = page.orElse(1);
+            int pageSize = size.orElse(5);
 
-		authorService.createAuthor(author);
-		model.addAttribute("author", authorService.findAllAuthors());
-		return "redirect:/authors";
-	}
+            var bookPage = authorService.findPaginated(PageRequest.of(currentPage - 1, pageSize));
 
-	@GetMapping("/updateAuthor/{id}")
-	public String showUpdateForm(@PathVariable("id") Long id, Model model) {
+            model.addAttribute("authors", bookPage);
 
-		model.addAttribute("author", authorService.findAuthorById(id));
-		return "update-author";
-	}
+            int totalPages = bookPage.getTotalPages();
+            
+            if (totalPages > 0) {
+                var pageNumbers = IntStream.rangeClosed(1, totalPages).boxed().collect(Collectors.toList());
+                model.addAttribute("pageNumbers", pageNumbers);
+            }
 
-	@RequestMapping("/update-author/{id}")
-	public String updateAuthor(@PathVariable("id") Long id, Author author, BindingResult result, Model model) {
-		if (result.hasErrors()) {
-			author.setId(id);
-			return "update-author";
-		}
+            return "list-authors";
+        }
 
-		authorService.updateAuthor(author);
-		model.addAttribute("author", authorService.findAllAuthors());
-		return "redirect:/authors";
-	}
+    public String findAuthorById(Long id, Model model) {
+        var authorObject = authorService.findAuthorById(id);
+        model.addAttribute("author", authorObject);
+        return "list-author";
+    }
 
-	@RequestMapping("/remove-author/{id}")
-	public String deleteAuthor(@PathVariable("id") Long id, Model model) {
-		authorService.deleteAuthor(id);
+    @GetMapping("/addAuthor")
+    public String showCreateForm(Author author) {
+        return "add-author";
+    }
 
-		model.addAttribute("author", authorService.findAllAuthors());
-		return "redirect:/authors";
-	}
+        @GetMapping("/updateAuthor/{id}")
+        public String showUpdateForm(@PathVariable Long id, Model model) {
+            var author = authorService.findAuthorById(id);
+            model.addAttribute("author", author);
+            return "update-author";
+        }
 
+        public String updateAuthor(@PathVariable("id") Long id, Author author, BindingResult result, Model model) {
+            if (result.hasErrors()) {
+                author.setId(id);  // Set the ID of the author object to the provided id
+                return "update-author";  // Return view name to display the form with errors
+            }
+            authorService.updateAuthor(author);  // Update the author in the database
+            List<Author> allAuthors = authorService.findAllAuthors();
+            model.addAttribute("author", allAuthors);  // Add the list of authors to the model
+            return "redirect:/authors";  // Redirect to the authors list page
+        }
 }

@@ -1,53 +1,69 @@
 package com.knf.dev.librarymanagementsystem.service.impl;
 
-import java.util.List;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
-import com.knf.dev.librarymanagementsystem.entity.Publisher;
+import java.util.List;
+import java.util.Optional;
 import com.knf.dev.librarymanagementsystem.exception.NotFoundException;
+import com.knf.dev.librarymanagementsystem.model.Publisher;
 import com.knf.dev.librarymanagementsystem.repository.PublisherRepository;
-import com.knf.dev.librarymanagementsystem.service.PublisherService;
 
 @Service
 public class PublisherServiceImpl implements PublisherService {
+    
+    private final PublisherRepository publisherRepository;
 
-	private final PublisherRepository publisherRepository;
+    @Autowired
+    public PublisherServiceImpl(PublisherRepository publisherRepository) {
+        this.publisherRepository = publisherRepository;
+    }
 
-	public PublisherServiceImpl(PublisherRepository publisherRepository) {
-		this.publisherRepository = publisherRepository;
-	}
+    // Implement all methods from PublisherService
 
-	@Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
-	@Override
-	public List<Publisher> findAllPublishers() {
-		return publisherRepository.findAll();
-	}
+    package com.knf.dev.librarymanagementsystem;
 
-	@Override
-	public Publisher findPublisherById(Long id) {
-		return publisherRepository.findById(id)
-				.orElseThrow(() -> new NotFoundException(String.format("Publisher not found  with ID %d", id)));
-	}
+    public class PublisherServiceImpl {
+        private final PublisherRepository publisherRepository;
 
-	@Override
-	public void createPublisher(Publisher publisher) {
-		publisherRepository.save(publisher);
-	}
+        public PublisherServiceImpl(PublisherRepository publisherRepository) {
+            this.publisherRepository = publisherRepository;
+        }
+    }
 
-	@Override
-	public void updatePublisher(Publisher publisher) {
-		publisherRepository.save(publisher);
-	}
+        @Override
+        public void createPublisher(Publisher publisher) {
+            publisherRepository.save(publisher);
+        }
 
-	@Override
-	public void deletePublisher(Long id) {
-		var publisher = publisherRepository.findById(id)
-				.orElseThrow(() -> new NotFoundException(String.format("Publisher not found  with ID %d", id)));
+    @Override
+    public void deletePublisher(Long id) {
+        var publisher = publisherRepository.findById(id);
+        
+        if (publisher.isEmpty()) {
+            throw new NotFoundException("Publisher not found with ID " + id);
+        }
+        
+        publisherRepository.deleteById(publisher.get().getId());
+    }
 
-		publisherRepository.deleteById(publisher.getId());
-	}
+    @Service
+    public class PublisherService {
 
+        @Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
+        public List<Publisher> findAllPublishers() {
+            List<Publisher> publishers = publisherRepository.findAll();
+            return publishers;
+        }
+    }
+
+    @Override
+    public Publisher findPublisherById(Long id) {
+        return publisherRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException(String.format("Publisher not found with ID %d", id)));
+    }
+
+        @Override
+        public void updatePublisher(Publisher publisher) {
+            publisherRepository.save(publisher);
+        }
 }

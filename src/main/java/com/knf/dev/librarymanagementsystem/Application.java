@@ -1,65 +1,76 @@
 package com.knf.dev.librarymanagementsystem;
 
-import java.util.Arrays;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Service;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Column;
+import jakarta.persistence.ManyToMany;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-import com.knf.dev.librarymanagementsystem.entity.Author;
-import com.knf.dev.librarymanagementsystem.entity.Book;
-import com.knf.dev.librarymanagementsystem.entity.Category;
-import com.knf.dev.librarymanagementsystem.entity.Publisher;
-import com.knf.dev.librarymanagementsystem.entity.Role;
-import com.knf.dev.librarymanagementsystem.entity.User;
-import com.knf.dev.librarymanagementsystem.repository.UserRepository;
-import com.knf.dev.librarymanagementsystem.service.BookService;
+package com.knf.dev.librarymanagementsystem;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 @SpringBootApplication
 public class Application {
 
-	@Autowired
-	private BCryptPasswordEncoder passwordEncoder;
+    private BCryptPasswordEncoder passwordEncoder;
+    private BookService bookService;
+    private UserRepository userRepository;
 
-	@Autowired
-	private BookService bookService;
+    @Autowired
+    public void injectDependencies(BCryptPasswordEncoder passwordEncoder, BookService bookService, UserRepository userRepository) {
+        this.passwordEncoder = passwordEncoder;
+        this.bookService = bookService;
+        this.userRepository = userRepository;
+    }
 
-	@Autowired
-	private UserRepository userRepository;
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
 
-	public static void main(String[] args) {
-		SpringApplication.run(Application.class, args);
-	}
+    METHOD initialCreate
+        RETURN CommandLineRunner
+            FUNCTION args -> 
+                // Create first book instance
+                DECLARE book AS Book WITH parameters ("AP1287", "Spring in Action", "CXEF12389", "Book description")
+                CALL book.addAuthors WITH new Author("Matt", "dummy description")
+                CALL book.addCategories WITH new Category("Dummy categary")
+                CALL book.addPublishers WITH new Publisher("Dummy publisher")
+                CALL bookService.createBook WITH book
 
-	@Bean
-	public CommandLineRunner initialCreate() {
-		return (args) -> {
+                // Create second book instance
+                DECLARE book1 AS Book WITH parameters ("BP567#R", "Spring Microservices", "KCXEF12389", "Description1")
+                CALL book1.addAuthors WITH new Author("Maxwell", "Test description1")
+                CALL book1.addCategories WITH new Category("New category")
+                CALL book1.addPublishers WITH new Publisher("publisher2")
+                CALL bookService.createBook WITH book1
 
-			var book = new Book("AP1287", "Spring in Action ", "CXEF12389", "Book description");
-			book.addAuthors(new Author("Matt", "dummy description"));
-			book.addCategories(new Category("Dummy categary"));
-			book.addPublishers(new Publisher("Dummy publisher"));
-			bookService.createBook(book);
+                // Create third book instance
+                DECLARE book2 AS Book WITH parameters ("GH67F#", "Spring Boot", "UV#JH", "description2")
+                CALL book2.addAuthors WITH new Author("Josh Lang", "Test description2")
+                CALL book2.addCategories WITH new Category("Spring category")
+                CALL book2.addPublishers WITH new Publisher("publisher3")
+                CALL bookService.createBook WITH book2
 
-			var book1 = new Book("BP567#R", "Spring Microservices", "KCXEF12389", "Description1");
-			book1.addAuthors(new Author("Maxwell", "Test description1"));
-			book1.addCategories(new Category("New category"));
-			book1.addPublishers(new Publisher("publisher2"));
-			bookService.createBook(book1);
+                // Create user instance
+                DECLARE user AS User WITH parameters ("admin", "admin", "admin@admin.in", passwordEncoder.encode("Temp123"), 
+                    Arrays.asList(new Role("ROLE_ADMIN")))
+                CALL userRepository.save WITH user
 
-			var book2 = new Book("GH67F#", "Spring Boot", "UV#JH", "description2");
-			book2.addAuthors(new Author("Josh Lang", "Test description2"));
-			book2.addCategories(new Category("Spring category"));
-			book2.addPublishers(new Publisher("publisher3"));
-			bookService.createBook(book2);
-
-			var user = new User("admin", "admin", "admin@admin.in", passwordEncoder.encode("Temp123"),
-					Arrays.asList(new Role("ROLE_ADMIN")));
-			userRepository.save(user);
-
-		};
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
 }

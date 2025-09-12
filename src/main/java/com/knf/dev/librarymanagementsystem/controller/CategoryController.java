@@ -1,80 +1,96 @@
 package com.knf.dev.librarymanagementsystem.controller;
 
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import jakarta.validation.Valid;
 import com.knf.dev.librarymanagementsystem.entity.Category;
 import com.knf.dev.librarymanagementsystem.service.CategoryService;
 
+package com.knf.dev.librarymanagementsystem;
+
+import org.springframework.stereotype.Controller;
+
 @Controller
 public class CategoryController {
+    
+    private final CategoryService categoryService;
 
-	private final CategoryService categoryService;
+    public CategoryController(CategoryService categoryService) {
+        this.categoryService = categoryService;
+    }
 
-	public CategoryController(CategoryService categoryService) {
-		this.categoryService = categoryService;
+    package com.knf.dev.librarymanagementsystem;
 
-	}
+    public class CategoryController {
+        private final CategoryService categoryService;
 
-	@RequestMapping("/categories")
-	public String findAllCategories(Model model) {
+        public CategoryController(CategoryService categoryServiceParameter) {
+            this.categoryService = categoryServiceParameter;
+        }
+    }
 
-		model.addAttribute("categories", categoryService.findAllCategories());
-		return "list-categories";
-	}
+        // Method: createCategory
+        Function createCategory(Category category, BindingResult result, Model model) 
+            // Check if there are validation errors
+            If result has errors Then
+                // Return the view name to display the form again
+                Return "add-category"
+            End If
 
-	@RequestMapping("/category/{id}")
-	public String findCategoryById(@PathVariable("id") Long id, Model model) {
+            // Call the service to create the category
+            categoryService.createCategory(category)
 
-		model.addAttribute("category", categoryService.findCategoryById(id));
-		return "list-category";
-	}
+            // Update the model with all categories
+            model.addAttribute("category", categoryService.findAllCategories())
 
-	@GetMapping("/addCategory")
-	public String showCreateForm(Category category) {
-		return "add-category";
-	}
+            // Redirect to the categories list
+            Return "redirect:/categories"
+        End Function
 
-	@RequestMapping("/add-category")
-	public String createCategory(Category category, BindingResult result, Model model) {
-		if (result.hasErrors()) {
-			return "add-category";
-		}
+    public String deleteCategory(Long id, Model model) {
+        categoryService.deleteCategory(id);
+        var updatedCategories = categoryService.findAllCategories();
+        model.addAttribute("category", updatedCategories);
+        return "redirect:/categories";
+    }
 
-		categoryService.createCategory(category);
-		model.addAttribute("category", categoryService.findAllCategories());
-		return "redirect:/categories";
-	}
+    @RequestMapping("/categories")
+    public String findAllCategories(Model model) {
+        model.addAttribute("categories", categoryService.findAllCategories());
+        return "list-categories";
+    }
 
-	@GetMapping("/updateCategory/{id}")
-	public String showUpdateForm(@PathVariable("id") Long id, Model model) {
+        @RequestMapping(value = "/category/{id}", method = RequestMethod.GET)
+        public String findCategoryById(@PathVariable Long id, Model model) {
+            var categoryObject = categoryService.findCategoryById(id);
+            model.addAttribute("category", categoryObject);
+            return "list-category";
+        }
 
-		model.addAttribute("category", categoryService.findCategoryById(id));
-		return "update-category";
-	}
+    @GetMapping("/addCategory")
+    String showCreateForm(Category category) {
+        return "add-category";
+    }
 
-	@RequestMapping("/update-category/{id}")
-	public String updateCategory(@PathVariable("id") Long id, Category category, BindingResult result, Model model) {
-		if (result.hasErrors()) {
-			category.setId(id);
-			return "update-category";
-		}
+        @GetMapping("/categories/{id}/update")
+        public String showUpdateForm(@PathVariable Long id, Model model) {
+            var category = categoryService.findCategoryById(id);
+            model.addAttribute("category", category);
+            return "update-category";
+        }
 
-		categoryService.updateCategory(category);
-		model.addAttribute("category", categoryService.findAllCategories());
-		return "redirect:/categories";
-	}
+        String updateCategory(Long id, Category category, BindingResult result, Model model) {
+            if (result.hasErrors()) {
+                category.setId(id);
+                return "update-category";
+            }
 
-	@RequestMapping("/remove-category/{id}")
-	public String deleteCategory(@PathVariable("id") Long id, Model model) {
-		categoryService.deleteCategory(id);
-
-		model.addAttribute("category", categoryService.findAllCategories());
-		return "redirect:/categories";
-	}
-
+            categoryService.updateCategory(category);
+            model.addAttribute("category", categoryService.findAllCategories());
+            return "redirect:/categories";
+        }
 }
