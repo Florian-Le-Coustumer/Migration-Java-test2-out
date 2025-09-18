@@ -1,54 +1,61 @@
 package com.knf.dev.librarymanagementsystem.service.impl;
 
-import java.util.List;
-
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.knf.dev.librarymanagementsystem.repository.CategoryRepository;
 import com.knf.dev.librarymanagementsystem.entity.Category;
 import com.knf.dev.librarymanagementsystem.exception.NotFoundException;
-import com.knf.dev.librarymanagementsystem.repository.CategoryRepository;
-import com.knf.dev.librarymanagementsystem.service.CategoryService;
 
 @Service
 public class CategoryServiceImpl implements CategoryService {
 
-	private final CategoryRepository categoryRepository;
+    private final CategoryRepository categoryRepository;
 
-	public CategoryServiceImpl(CategoryRepository categoryRepository) {
-		this.categoryRepository = categoryRepository;
-	}
+    public CategoryServiceImpl(CategoryRepository categoryRepository) {
+        this.categoryRepository = categoryRepository;
+    }
 
-	@Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
-	@Override
-	public List<Category> findAllCategories() {
-		return categoryRepository.findAll();
-	}
+    // Method Implementations
+    // For each method defined in CategoryService interface
+    // Implement method
+    // Business logic to interact with categoryRepository
+    // Perform operations like create, read, update, delete on categories
+    // Handle exceptions that may occur
 
-	@Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
-	@Override
-	public Category findCategoryById(Long id) {
-		return categoryRepository.findById(id)
-				.orElseThrow(() -> new NotFoundException(String.format("Category not found  with ID %d", id)));
-	}
+        public CategoryServiceImpl(CategoryRepository categoryRepositoryParameter) {
+            this.categoryRepository = categoryRepositoryParameter;
+        }
 
-	@Override
-	public void createCategory(Category category) {
-		categoryRepository.save(category);
-	}
+    @Override
+    public void createCategory(Category category) {
+        categoryRepository.save(category);
+    }
 
-	@Override
-	public void updateCategory(Category category) {
-		categoryRepository.save(category);
-	}
+    @Override
+    public void deleteCategory(Long id) {
+        var category = categoryRepository.findById(id);
+        if (category.isEmpty()) {
+            throw new NotFoundException(String.format("Category not found with ID %d", id));
+        }
+        categoryRepository.deleteById(category.get().getId());
+    }
 
-	@Override
-	public void deleteCategory(Long id) {
-		var category = categoryRepository.findById(id)
-				.orElseThrow(() -> new NotFoundException(String.format("Category not found  with ID %d", id)));
+    @Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
+    @Override
+    public List<Category> findAllCategories() {
+        return categoryRepository.findAll();
+    }
 
-		categoryRepository.deleteById(category.getId());
-	}
+    @Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
+    public Category findCategoryById(Long id) {
+        Optional<Category> categoryOptional = categoryRepository.findById(id);
+        return categoryOptional.orElseThrow(() -> 
+            new NotFoundException(String.format("Category not found with ID %d", id))
+        );
+    }
 
+    @Override
+    public void updateCategory(Category category) {
+        categoryRepository.save(category);
+    }
 }

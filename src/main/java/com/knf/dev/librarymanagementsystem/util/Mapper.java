@@ -2,7 +2,6 @@ package com.knf.dev.librarymanagementsystem.util;
 
 import java.util.List;
 import java.util.stream.Collectors;
-
 import com.knf.dev.librarymanagementsystem.entity.Author;
 import com.knf.dev.librarymanagementsystem.entity.Book;
 import com.knf.dev.librarymanagementsystem.entity.Category;
@@ -13,41 +12,73 @@ import com.knf.dev.librarymanagementsystem.vo.CategoryRecord;
 import com.knf.dev.librarymanagementsystem.vo.PublisherRecord;
 
 public class Mapper {
+    private Object sourceData;
+    private Object mappedData;
+    private Object configSettings;
 
-	public static List<BookRecord> bookModelToVo(List<Book> books) {
+    public Mapper(Object sourceDataInput, Object configSettingsInput) {
+        this.sourceData = sourceDataInput;
+        this.configSettings = configSettingsInput;
+        this.mappedData = new Object();
+    }
 
-		return books.stream().map(vo -> {
-			var bookVo = new BookRecord(vo.getId(), vo.getIsbn(), vo.getName(), vo.getSerialName(),
-					vo.getDescription());
-			return bookVo;
-		}).collect(Collectors.toList());
-	}
+    public Object mapData(Object inputData) {
+        if (!validateInputData(inputData)) {
+            throw new InvalidInputDataException();
+        }
+        try {
+            this.mappedData = processInputData(inputData, configSettings);
+        } catch (Exception e) {
+            throw new MappingErrorException(e);
+        }
+        return mappedData;
+    }
 
-	public static List<AuthorRecord> authorModelToVo(List<Author> authors) {
+    private boolean validateInputData(Object inputData) {
+        return true; // Implement validation logic
+    }
 
-		return authors.stream().map(vo -> {
-			var authorVo = new AuthorRecord(vo.getId(), vo.getName(), vo.getDescription());
-			return authorVo;
-		}).collect(Collectors.toList());
+    public void configureMappingSettings(Object newSettings) {
+        this.configSettings = newSettings;
+    }
 
-	}
+    public List<AuthorRecord> authorModelToVo(List<Author> authors) {
+        return authors.stream()
+                .map(vo -> new AuthorRecord(vo.getId(), vo.getName(), vo.getDescription()))
+                .collect(Collectors.toList());
+    }
 
-	public static List<CategoryRecord> categoryModelToVo(List<Category> categories) {
+    public List<BookRecord> bookModelToVo(List<Book> books) {
+        if (books == null) {
+            return List.of();
+        }
 
-		return categories.stream().map(vo -> {
-			var categoryVo = new CategoryRecord(vo.getId(), vo.getName());
-			return categoryVo;
-		}).collect(Collectors.toList());
+        return books.stream()
+                .filter(Objects::nonNull)
+                .map(book -> new BookRecord(
+                        book.getId(),
+                        book.getIsbn(),
+                        book.getName(),
+                        book.getSerialName(),
+                        book.getDescription()))
+                .collect(Collectors.toList());
+    }
 
-	}
+    public List<CategoryRecord> categoryModelToVo(List<Category> categories) {
+        if (categories == null) {
+            return List.of();
+        }
+        return categories.stream()
+                .map(category -> new CategoryRecord(category.getId(), category.getName()))
+                .collect(Collectors.toList());
+    }
 
-	public static List<PublisherRecord> publisherModelToVo(List<Publisher> publishers) {
-
-		return publishers.stream().map(vo -> {
-			var publisherVo = new PublisherRecord(vo.getId(), vo.getName());
-			return publisherVo;
-		}).collect(Collectors.toList());
-
-	}
-
+    public List<PublisherRecord> publisherModelToVo(List<Publisher> publishers) {
+        if (publishers == null) {
+            return List.of();
+        }
+        return publishers.stream()
+                .map(publisher -> new PublisherRecord(publisher.getId(), publisher.getName()))
+                .collect(Collectors.toList());
+    }
 }

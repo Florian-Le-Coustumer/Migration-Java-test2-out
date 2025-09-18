@@ -1,101 +1,145 @@
 package com.knf.dev.librarymanagementsystem.entity;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.UniqueConstraint;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import java.util.Collection;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToMany;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
+{
+    @Entity
+    @Table(name = "user", uniqueConstraints = @UniqueConstraint(columnNames = "email"))
+    class User {
+        @Id
+        @GeneratedValue(strategy = GenerationType.AUTO)
+        private Long id;
 
-@Entity
-@Table(name = "user", uniqueConstraints = @UniqueConstraint(columnNames = "email"))
-public class User {
+        @Column(name = "first_name")
+        private String firstName;
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
-	private Long id;
+        @Column(name = "last_name")
+        private String lastName;
 
-	@Column(name = "first_name")
-	private String firstName;
+        private String email;
+        private String password;
 
-	@Column(name = "last_name")
-	private String lastName;
+        @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+        @JoinTable(name = "users_roles", 
+                   joinColumns = @JoinColumn(name = "user_id", referencedColumnName = "id"), 
+                   inverseJoinColumns = @JoinColumn(name = "role_id", referencedColumnName = "id"))
+        private Collection<Role> roles;
 
-	private String email;
+        public Long getId() {
+            return id;
+        }
 
-	private String password;
+        public void setId(Long id) {
+            this.id = id;
+        }
 
-	@ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-	@JoinTable(name = "users_roles", joinColumns = @JoinColumn(name = "user_id", referencedColumnName = "id"), inverseJoinColumns = @JoinColumn(name = "role_id", referencedColumnName = "id"))
+        public String getFirstName() {
+            return firstName;
+        }
 
-	private Collection<Role> roles;
+        public void setFirstName(String firstName) {
+            this.firstName = firstName;
+        }
 
-	public User() {
+        public String getLastName() {
+            return lastName;
+        }
 
-	}
+        public void setLastName(String lastName) {
+            this.lastName = lastName;
+        }
 
-	public User(String firstName, String lastName, String email, String password, Collection<Role> roles) {
-		super();
-		this.firstName = firstName;
-		this.lastName = lastName;
-		this.email = email;
-		this.password = password;
-		this.roles = roles;
-	}
+        public String getEmail() {
+            return email;
+        }
 
-	public Long getId() {
-		return id;
-	}
+        public void setEmail(String email) {
+            this.email = email;
+        }
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+        public String getPassword() {
+            return password;
+        }
 
-	public String getFirstName() {
-		return firstName;
-	}
+        public void setPassword(String password) {
+            this.password = password;
+        }
 
-	public void setFirstName(String firstName) {
-		this.firstName = firstName;
-	}
+        public Collection<Role> getRoles() {
+            return roles;
+        }
 
-	public String getLastName() {
-		return lastName;
-	}
+        public void setRoles(Collection<Role> roles) {
+            this.roles = roles;
+        }
+    }
 
-	public void setLastName(String lastName) {
-		this.lastName = lastName;
-	}
+        public User() {
+        }
 
-	public String getEmail() {
-		return email;
-	}
+        public User(String firstName, String lastName, String email, String password, Collection<Role> roles) {
+            super();
+            this.firstName = firstName;
+            this.lastName = lastName;
+            this.email = email;
+            this.password = password;
+            this.roles = roles;
+        }
 
-	public void setEmail(String email) {
-		this.email = email;
-	}
+    public String getEmail() {
+        return email;
+    }
 
-	public String getPassword() {
-		return password;
-	}
+    public String getFirstName() {
+        return firstName;
+    }
 
-	public void setPassword(String password) {
-		this.password = password;
-	}
+        public Long getId() {
+            return id;
+        }
 
-	public Collection<Role> getRoles() {
-		return roles;
-	}
+    public String getLastName() {
+        return lastName;
+    }
 
-	public void setRoles(Collection<Role> roles) {
-		this.roles = roles;
-	}
+    public String getPassword() {
+        return password;
+    }
+
+    public Collection<Role> getRoles() {
+        return roles;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+        public void setFirstName(String firstName) {
+            this.firstName = firstName;
+        }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+        public void setLastName(String lastName) {
+            this.lastName = lastName;
+        }
+
+    public void setPassword(String passwordInput) {
+        this.password = passwordInput;
+    }
+
+    public void setRoles(Collection<Role> roles) {
+        this.roles = roles;
+    }
 }

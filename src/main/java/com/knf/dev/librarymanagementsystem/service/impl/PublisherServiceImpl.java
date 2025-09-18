@@ -1,53 +1,79 @@
 package com.knf.dev.librarymanagementsystem.service.impl;
 
-import java.util.List;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.knf.dev.librarymanagementsystem.entity.Publisher;
+import java.util.List;
+import java.util.Optional;
 import com.knf.dev.librarymanagementsystem.exception.NotFoundException;
+import com.knf.dev.librarymanagementsystem.model.Publisher;
 import com.knf.dev.librarymanagementsystem.repository.PublisherRepository;
-import com.knf.dev.librarymanagementsystem.service.PublisherService;
 
 @Service
 public class PublisherServiceImpl implements PublisherService {
+    private final PublisherRepository publisherRepository;
 
-	private final PublisherRepository publisherRepository;
+    public PublisherServiceImpl(PublisherRepository publisherRepository) {
+        this.publisherRepository = publisherRepository;
+    }
 
-	public PublisherServiceImpl(PublisherRepository publisherRepository) {
-		this.publisherRepository = publisherRepository;
-	}
+    public void createPublisher(Publisher publisher) {
+        // Logic to create a new publisher
+        // Handle exceptions
+    }
 
-	@Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
-	@Override
-	public List<Publisher> findAllPublishers() {
-		return publisherRepository.findAll();
-	}
+    public void updatePublisher(Publisher publisher) {
+        // Logic to update an existing publisher
+        // Handle exceptions
+    }
 
-	@Override
-	public Publisher findPublisherById(Long id) {
-		return publisherRepository.findById(id)
-				.orElseThrow(() -> new NotFoundException(String.format("Publisher not found  with ID %d", id)));
-	}
+    public void deletePublisher(Long publisherId) {
+        // Logic to delete a publisher by ID
+        // Handle exceptions
+    }
 
-	@Override
-	public void createPublisher(Publisher publisher) {
-		publisherRepository.save(publisher);
-	}
+    public Publisher getPublisher(Long publisherId) {
+        // Logic to retrieve a publisher by ID
+        // Handle exceptions
+    }
 
-	@Override
-	public void updatePublisher(Publisher publisher) {
-		publisherRepository.save(publisher);
-	}
+    public List<Publisher> getAllPublishers() {
+        // Logic to retrieve all publishers
+        // Handle exceptions
+    }
 
-	@Override
-	public void deletePublisher(Long id) {
-		var publisher = publisherRepository.findById(id)
-				.orElseThrow(() -> new NotFoundException(String.format("Publisher not found  with ID %d", id)));
+    public PublisherServiceImpl(PublisherRepository publisherRepository) {
+        this.publisherRepository = publisherRepository;
+    }
 
-		publisherRepository.deleteById(publisher.getId());
-	}
+    @Override
+    public void createPublisher(Publisher publisher) {
+        publisherRepository.save(publisher);
+    }
 
+    @Override
+    public void deletePublisher(Long id) {
+        var publisher = publisherRepository.findById(id);
+        if (publisher.isEmpty()) {
+            throw new NotFoundException("Publisher not found with ID " + id);
+        }
+        publisherRepository.deleteById(publisher.get().getId());
+    }
+
+        @Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
+        @Override
+        public List<Publisher> findAllPublishers() {
+            return publisherRepository.findAll();
+        }
+
+    @Override
+    public Publisher findPublisherById(Long id) {
+        return publisherRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException(String.format("Publisher not found with ID %d", id)));
+    }
+
+    @Override
+    public void updatePublisher(Publisher publisher) {
+        publisherRepository.save(publisher);
+    }
 }
