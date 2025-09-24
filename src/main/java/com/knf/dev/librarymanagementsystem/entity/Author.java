@@ -1,75 +1,86 @@
 package com.knf.dev.librarymanagementsystem.entity;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.ManyToMany;
-import javax.persistence.Table;
-
-@Entity
-@Table(name = "authors")
 public class Author {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
-	private Long id;
+    @Entity
+    @Table(name = "authors")
+    public class Author {
 
-	@Column(name = "name", length = 100, nullable = false, unique = true)
-	private String name;
+        @Id
+        @GeneratedValue(strategy = GenerationType.AUTO)
+        private Long id;
 
-	@Column(name = "description", length = 250, nullable = false)
-	private String description;
+        @Column(name = "name", length = 100, nullable = false, unique = true)
+        private String name;
 
-	@ManyToMany(fetch = FetchType.LAZY, cascade = { CascadeType.PERSIST, CascadeType.MERGE,
-			CascadeType.REMOVE }, mappedBy = "authors")
-	private Set<Book> books = new HashSet<Book>();
+        @Column(name = "description", length = 250, nullable = false)
+        private String description;
 
-	public Author(String name, String description) {
-		this.name = name;
-		this.description = description;
-	}
+        @ManyToMany(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE},
+            mappedBy = "authors"
+        )
+        private Set<Book> books = new HashSet<>();
+    }
 
-	public Long getId() {
-		return id;
-	}
+    public class Author {
+        public Author() {
+            super();
+        }
+    }
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    public class Author {
 
-	public String getName() {
-		return name;
-	}
+        private final String name;
+        private final String description;
 
-	public void setName(String name) {
-		this.name = name;
-	}
+        public Author(String name, String description) {
+            this.name = name;
+            this.description = description;
+        }
+    }
 
-	public String getDescription() {
-		return description;
-	}
+    public Set<Book> getBooks() {
+        return books;
+    }
 
-	public void setDescription(String description) {
-		this.description = description;
-	}
+    public String getDescription() {
+        return description;
+    }
 
-	public Set<Book> getBooks() {
-		return books;
-	}
+    public Long getId() {
+        return id;
+    }
 
-	public void setBooks(Set<Book> books) {
-		this.books = books;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public Author() {
-		super();
-	}
+    public void setBooks(Set<Book> books) {
+        this.books = books;
+    }
 
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 }

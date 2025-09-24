@@ -1,19 +1,17 @@
 package com.knf.dev.librarymanagementsystem.service;
 
 import java.util.List;
-
 import com.knf.dev.librarymanagementsystem.entity.Category;
 
 public interface CategoryService {
 
-	public List<Category> findAllCategories();
+    List<Category> findAllCategories();
 
-	public Category findCategoryById(Long id);
+    Category findCategoryById(Long id);
 
-	public void createCategory(Category category);
+    void createCategory(Category category);
 
-	public void updateCategory(Category category);
+    void updateCategory(Category category);
 
-	public void deleteCategory(Long id);
-
+    void deleteCategory(Long id);
 }

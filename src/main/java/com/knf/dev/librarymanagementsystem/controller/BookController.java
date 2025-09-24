@@ -11,7 +11,9 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.knf.dev.librarymanagementsystem.entity.Book;
@@ -36,7 +38,7 @@ public class BookController {
 		this.publisherService = publisherService;
 	}
 
-	@RequestMapping({ "/books", "/" })
+	@GetMapping({ "/books", "/" })
 	public String findAllBooks(Model model, @RequestParam("page") Optional<Integer> page,
 			@RequestParam("size") Optional<Integer> size) {
 
@@ -49,13 +51,13 @@ public class BookController {
 
 		var totalPages = bookPage.getTotalPages();
 		if (totalPages > 0) {
-			var pageNumbers = IntStream.rangeClosed(1, totalPages).boxed().collect(Collectors.toList());
+			var pageNumbers = IntStream.rangeClosed(1, totalPages).boxed().toList();
 			model.addAttribute("pageNumbers", pageNumbers);
 		}
 		return "list-books";
 	}
 
-	@RequestMapping("/searchBook")
+	@GetMapping("/searchBook")
 	public String searchBook(@Param("keyword") String keyword, Model model) {
 
 		model.addAttribute("books", bookService.searchBooks(keyword));
@@ -63,7 +65,7 @@ public class BookController {
 		return "list-books";
 	}
 
-	@RequestMapping("/book/{id}")
+	@GetMapping("/book/{id}")
 	public String findBookById(@PathVariable("id") Long id, Model model) {
 
 		model.addAttribute("book", bookService.findBookById(id));
@@ -79,7 +81,7 @@ public class BookController {
 		return "add-book";
 	}
 
-	@RequestMapping("/add-book")
+	@PostMapping("/add-book")
 	public String createBook(Book book, BindingResult result, Model model) {
 		if (result.hasErrors()) {
 			return "add-book";
@@ -97,7 +99,7 @@ public class BookController {
 		return "update-book";
 	}
 
-	@RequestMapping("/update-book/{id}")
+	@PutMapping("/update-book/{id}")
 	public String updateBook(@PathVariable("id") Long id, Book book, BindingResult result, Model model) {
 		if (result.hasErrors()) {
 			book.setId(id);
@@ -109,7 +111,7 @@ public class BookController {
 		return "redirect:/books";
 	}
 
-	@RequestMapping("/remove-book/{id}")
+	@DeleteMapping("/remove-book/{id}")
 	public String deleteBook(@PathVariable("id") Long id, Model model) {
 		bookService.deleteBook(id);
 

@@ -1,62 +1,69 @@
 package com.knf.dev.librarymanagementsystem.entity;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.ManyToMany;
-import javax.persistence.Table;
-
-@Entity
-@Table(name = "categories")
 public class Category {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
-	private Long id;
+    @Entity
+    @Table(name = "categories")
+    public class Category {
 
-	@Column(name = "name", length = 50, nullable = false, unique = true)
-	private String name;
+        @Id
+        @GeneratedValue(strategy = GenerationType.AUTO)
+        private Long id;
 
-	@ManyToMany(fetch = FetchType.LAZY, cascade = { CascadeType.PERSIST, CascadeType.MERGE }, mappedBy = "categories")
-	private Set<Book> books = new HashSet<Book>();
+        @Column(name = "name", length = 50, nullable = false, unique = true)
+        private String name;
 
-	public Category(String name) {
-		this.name = name;
-	}
+        @ManyToMany(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE},
+            mappedBy = "categories"
+        )
+        private Set<Book> books = new HashSet<>();
+    }
 
-	public Long getId() {
-		return id;
-	}
+    ```
+    public Category() {
+        super();
+    }
+    ```
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    public Category(String name) {
+        this.name = name;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public Set<Book> getBooks() {
+        return books;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public Long getId() {
+        return id;
+    }
 
-	public Set<Book> getBooks() {
-		return books;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setBooks(Set<Book> books) {
-		this.books = books;
-	}
+    public void setBooks(Set<Book> books) {
+        this.books = books;
+    }
 
-	public Category() {
-		super();
-	}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
+    public void setName(String name) {
+        this.name = name;
+    }
 }
