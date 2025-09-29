@@ -2,18 +2,15 @@ package com.knf.dev.librarymanagementsystem.service.impl;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-
-import javax.servlet.http.HttpServletResponse;
-
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
-
-import com.knf.dev.librarymanagementsystem.constant.Item;
 import com.knf.dev.librarymanagementsystem.service.AuthorService;
 import com.knf.dev.librarymanagementsystem.service.BookService;
 import com.knf.dev.librarymanagementsystem.service.CategoryService;
-import com.knf.dev.librarymanagementsystem.service.FileService;
 import com.knf.dev.librarymanagementsystem.service.PublisherService;
+import com.knf.dev.librarymanagementsystem.service.FileService;
+import com.knf.dev.librarymanagementsystem.constant.Item;
 import com.knf.dev.librarymanagementsystem.util.Mapper;
 import com.knf.dev.librarymanagementsystem.vo.AuthorRecord;
 import com.knf.dev.librarymanagementsystem.vo.BookRecord;
@@ -28,53 +25,73 @@ import com.opencsv.exceptions.CsvRequiredFieldEmptyException;
 @Service
 public class FileServiceImpl implements FileService {
 
-	private final BookService bookService;
+    private final BookService bookService;
+    private final AuthorService authorService;
+    private final PublisherService publisherService;
+    private final CategoryService categoryService;
 
-	private final AuthorService authorService;
+    public FileServiceImpl(
+        BookService bookService,
+        AuthorService authorService,
+        PublisherService publisherService,
+        CategoryService categoryService
+    ) {
+        this.bookService = bookService;
+        this.authorService = authorService;
+        this.publisherService = publisherService;
+        this.categoryService = categoryService;
+    }
 
-	private final PublisherService publisherService;
+    public FileServiceImpl(BookService bookService, AuthorService authorService, PublisherService publisherService, CategoryService categoryService) {
+        this.authorService = authorService;
+        this.categoryService = categoryService;
+        this.publisherService = publisherService;
+        this.bookService = bookService;
+    }
 
-	private final CategoryService categoryService;
+    @Override
+    public void exportCSV(String fileName, HttpServletResponse response)
+            throws CsvDataTypeMismatchException, CsvRequiredFieldEmptyException, IOException {
+        var item = Item.getItemByValue(fileName);
 
-	public FileServiceImpl(BookService bookService, AuthorService authorService, PublisherService publisherService,
-			CategoryService categoryService) {
-		this.authorService = authorService;
-		this.categoryService = categoryService;
-		this.publisherService = publisherService;
-		this.bookService = bookService;
-	}
+        response.setContentType("text/csv");
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + item.get().getFileName() + "\"");
 
-	@Override
-	public void exportCSV(String fileName, HttpServletResponse response)
-			throws CsvDataTypeMismatchException, CsvRequiredFieldEmptyException, IOException {
-		var item = Item.getItemByValue(fileName);
-		response.setContentType("text/csv");
-		response.setHeader(HttpHeaders.CONTENT_DISPOSITION,
-				"attachment; filename=\"" + item.get().getFileName() + "\"");
+        try (var writer = response.getWriter()) {
+            switch (item.get()) {
+                case BOOK -> {
+                    var csvWriter = getWriter(writer);
+                    var bookData = bookService.findAllBooks();
+                    var mappedBookData = Mapper.bookModelToVo(bookData);
+                    csvWriter.write(mappedBookData);
+                }
+                case AUTHOR -> {
+                    var csvWriter = getWriter(writer);
+                    var authorData = authorService.findAllAuthors();
+                    var mappedAuthorData = Mapper.authorModelToVo(authorData);
+                    csvWriter.write(mappedAuthorData);
+                }
+                case CATEGORY -> {
+                    var csvWriter = getWriter(writer);
+                    var categoryData = categoryService.findAllCategories();
+                    var mappedCategoryData = Mapper.categoryModelToVo(categoryData);
+                    csvWriter.write(mappedCategoryData);
+                }
+                case PUBLISHER -> {
+                    var csvWriter = getWriter(writer);
+                    var publisherData = publisherService.findAllPublishers();
+                    var mappedPublisherData = Mapper.publisherModelToVo(publisherData);
+                    csvWriter.write(mappedPublisherData);
+                }
+            }
+        }
+    }
 
-		switch (item.get()) {
-		case BOOK:
-			StatefulBeanToCsv<BookRecord> writer1 = getWriter(response.getWriter());
-			writer1.write(Mapper.bookModelToVo(bookService.findAllBooks()));
-			break;
-		case AUTHOR:
-			StatefulBeanToCsv<AuthorRecord> writer2 = getWriter(response.getWriter());
-			writer2.write(Mapper.authorModelToVo(authorService.findAllAuthors()));
-			break;
-		case CATEGORY:
-			StatefulBeanToCsv<CategoryRecord> writer3 = getWriter(response.getWriter());
-			writer3.write(Mapper.categoryModelToVo(categoryService.findAllCategories()));
-			break;
-		case PUBLISHER:
-			StatefulBeanToCsv<PublisherRecord> writer4 = getWriter(response.getWriter());
-			writer4.write(Mapper.publisherModelToVo(publisherService.findAllPublishers()));
-			break;
-		}
-
-	}
-
-	private static <T> StatefulBeanToCsv<T> getWriter(PrintWriter printWriter) {
-		return new StatefulBeanToCsvBuilder<T>(printWriter).withQuotechar(CSVWriter.NO_QUOTE_CHARACTER)
-				.withSeparator(CSVWriter.DEFAULT_SEPARATOR).withOrderedResults(false).build();
-	}
+    private static <T> StatefulBeanToCsv<T> getWriter(PrintWriter printWriter) {
+        return new StatefulBeanToCsvBuilder<T>(printWriter)
+                .withQuotechar(CSVWriter.NO_QUOTE_CHARACTER)
+                .withSeparator(CSVWriter.DEFAULT_SEPARATOR)
+                .withOrderedResults(false)
+                .build();
+    }
 }

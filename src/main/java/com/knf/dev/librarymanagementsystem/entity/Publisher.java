@@ -1,62 +1,59 @@
 package com.knf.dev.librarymanagementsystem.entity;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
 import java.util.HashSet;
 import java.util.Set;
-
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.ManyToMany;
-import javax.persistence.Table;
 
 @Entity
 @Table(name = "publishers")
 public class Publisher {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
-	private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
 
-	@Column(name = "name", length = 100, nullable = false, unique = true)
-	private String name;
+    @Column(name = "name", length = 100, nullable = false, unique = true)
+    private String name;
 
-	@ManyToMany(fetch = FetchType.LAZY, cascade = { CascadeType.PERSIST, CascadeType.MERGE }, mappedBy = "publishers")
-	private Set<Book> books = new HashSet<Book>();
+    @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, mappedBy = "publishers")
+    private Set<Book> books = new HashSet<>();
 
-	public Publisher(String name) {
-		this.name = name;
-	}
+    public Publisher() {
+        super();
+    }
 
-	public Long getId() {
-		return id;
-	}
+    public Publisher(String name) {
+        this.name = name;
+    }
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    public Set<Book> getBooks() {
+        return books;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public Long getId() {
+        return id;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public Set<Book> getBooks() {
-		return books;
-	}
+    public void setBooks(Set<Book> books) {
+        this.books = books;
+    }
 
-	public void setBooks(Set<Book> books) {
-		this.books = books;
-	}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-	public Publisher() {
-		super();
-	}
-
+    public void setName(String name) {
+        this.name = name;
+    }
 }
