@@ -15,10 +15,6 @@ public class FileExportController {
         this.fileService = fileService;
     }
 
-    public FileExportController(FileService fileService) {
-        this.fileService = fileService;
-    }
-
     @GetMapping("/export/{fileName}")
     public void exportCSV(@PathVariable String fileName, HttpServletResponse response) throws Exception {
         fileService.exportCSV(fileName, response);

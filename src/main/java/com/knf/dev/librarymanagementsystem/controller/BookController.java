@@ -1,7 +1,5 @@
 package com.knf.dev.librarymanagementsystem.controller;
 
-package com.knf.dev.librarymanagementsystem.controller;
-
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -14,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestMethod;
 import com.knf.dev.librarymanagementsystem.entity.Book;
 import com.knf.dev.librarymanagementsystem.service.AuthorService;
 import com.knf.dev.librarymanagementsystem.service.BookService;
@@ -38,17 +37,6 @@ public class BookController {
         this.authorService = authorService;
         this.categoryService = categoryService;
         this.publisherService = publisherService;
-    }
-
-    @RequestMapping("/update-author/{id}")
-    public String updateAuthor(@PathVariable Long id, Author author, BindingResult result, Model model) {
-        if (result.hasErrors()) {
-            author.setId(id);
-            return "update-author";
-        }
-        authorService.updateAuthor(author);
-        model.addAttribute("author", authorService.findAllAuthors());
-        return "redirect:/authors";
     }
 
     @RequestMapping("/add-book")

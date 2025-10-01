@@ -30,18 +30,6 @@ public class FileServiceImpl implements FileService {
     private final PublisherService publisherService;
     private final CategoryService categoryService;
 
-    public FileServiceImpl(
-        BookService bookService,
-        AuthorService authorService,
-        PublisherService publisherService,
-        CategoryService categoryService
-    ) {
-        this.bookService = bookService;
-        this.authorService = authorService;
-        this.publisherService = publisherService;
-        this.categoryService = categoryService;
-    }
-
     public FileServiceImpl(BookService bookService, AuthorService authorService, PublisherService publisherService, CategoryService categoryService) {
         this.authorService = authorService;
         this.categoryService = categoryService;

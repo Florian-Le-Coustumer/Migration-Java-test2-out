@@ -1,6 +1,7 @@
 package com.knf.dev.librarymanagementsystem.service.impl;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -20,10 +21,6 @@ public class UserServiceImpl implements UserService {
         this.userRepository = userRepository;
     }
 
-    public UserServiceImpl(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
-
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         var user = userRepository.findByEmail(username);
@@ -37,13 +34,7 @@ public class UserServiceImpl implements UserService {
         );
     }
 
-    private Collection<? extends GrantedAuthority> mapRolesToAuthorities(List<Role> roles) {
-        return roles.stream()
-                    .map(role -> new SimpleGrantedAuthority(role.getName()))
-                    .toList();
-    }
-
-    private Collection<? extends GrantedAuthority> mapRolesToAuthorities(List<Role> roles) {
+    private Collection<? extends GrantedAuthority> mapRolesToAuthorities(Collection<? extends Role> roles) {
         return roles.stream()
                     .map(role -> new SimpleGrantedAuthority(role.getName()))
                     .toList();

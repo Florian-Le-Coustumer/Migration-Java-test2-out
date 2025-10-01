@@ -1,7 +1,5 @@
 package com.knf.dev.librarymanagementsystem.entity;
 
-package com.knf.dev.librarymanagementsystem.entity;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
