@@ -1,158 +1,239 @@
 package com.knf.dev.librarymanagementsystem.entity;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
-
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToMany;
-import javax.persistence.Table;
 
 @Entity
 @Table(name = "books")
 public class Book {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
-	private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
 
-	@Column(name = "isbn", length = 50, nullable = false, unique = true)
-	private String isbn;
+    @Column(name = "isbn", length = 50, nullable = false, unique = true)
+    private String isbn;
 
-	@Column(name = "name", length = 100, nullable = false)
-	private String name;
+    @Column(name = "name", length = 100, nullable = false)
+    private String name;
 
-	@Column(name = "serialName", length = 50, nullable = false)
-	private String serialName;
+    @Column(name = "serialName", length = 50, nullable = false)
+    private String serialName;
 
-	@Column(name = "description", length = 250, nullable = false)
-	private String description;
+    @Column(name = "description", length = 250, nullable = false)
+    private String description;
 
-	@ManyToMany(fetch = FetchType.LAZY, cascade = { CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE })
-	@JoinTable(name = "books_authors", joinColumns = { @JoinColumn(name = "book_id") }, inverseJoinColumns = {
-			@JoinColumn(name = "author_id") })
-	private Set<Author> authors = new HashSet<Author>();
+    @ManyToMany(
+        fetch = FetchType.LAZY,
+        cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE}
+    )
+    @JoinTable(
+        name = "books_authors",
+        joinColumns = @JoinColumn(name = "book_id"),
+        inverseJoinColumns = @JoinColumn(name = "author_id")
+    )
+    private Set<Author> authors = new HashSet<>();
 
-	@ManyToMany(fetch = FetchType.LAZY, cascade = { CascadeType.PERSIST, CascadeType.MERGE })
-	@JoinTable(name = "books_categories", joinColumns = { @JoinColumn(name = "book_id") }, inverseJoinColumns = {
-			@JoinColumn(name = "category_id") })
-	private Set<Category> categories = new HashSet<Category>();
+    @ManyToMany(
+        fetch = FetchType.LAZY,
+        cascade = {CascadeType.PERSIST, CascadeType.MERGE}
+    )
+    @JoinTable(
+        name = "books_categories",
+        joinColumns = @JoinColumn(name = "book_id"),
+        inverseJoinColumns = @JoinColumn(name = "category_id")
+    )
+    private Set<Category> categories = new HashSet<>();
 
-	@ManyToMany(fetch = FetchType.LAZY, cascade = { CascadeType.PERSIST, CascadeType.MERGE })
-	@JoinTable(name = "books_publishers", joinColumns = { @JoinColumn(name = "book_id") }, inverseJoinColumns = {
-			@JoinColumn(name = "publisher_id") })
-	private Set<Publisher> publishers = new HashSet<Publisher>();
+    @ManyToMany(
+        fetch = FetchType.LAZY,
+        cascade = {CascadeType.PERSIST, CascadeType.MERGE}
+    )
+    @JoinTable(
+        name = "books_publishers",
+        joinColumns = @JoinColumn(name = "book_id"),
+        inverseJoinColumns = @JoinColumn(name = "publisher_id")
+    )
+    private Set<Publisher> publishers = new HashSet<>();
 
-	public Book(String isbn, String name, String serialName, String description) {
-		this.isbn = isbn;
-		this.name = name;
-		this.serialName = serialName;
-		this.description = description;
-	}
+    public Long getId() {
+        return id;
+    }
 
-	public void addAuthors(Author author) {
-		this.authors.add(author);
-		author.getBooks().add(this);
-	}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-	public void removeAuthors(Author author) {
-		this.authors.remove(author);
-		author.getBooks().remove(this);
-	}
+    public String getIsbn() {
+        return isbn;
+    }
 
-	public void addCategories(Category category) {
-		this.categories.add(category);
-		category.getBooks().add(this);
-	}
+    public void setIsbn(String isbn) {
+        this.isbn = isbn;
+    }
 
-	public void removeCategories(Category category) {
-		this.categories.remove(category);
-		category.getBooks().remove(this);
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void addPublishers(Publisher publisher) {
-		this.publishers.add(publisher);
-		publisher.getBooks().add(this);
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public void removePublishers(Publisher publisher) {
-		this.publishers.remove(publisher);
-		publisher.getBooks().remove(this);
-	}
+    public String getSerialName() {
+        return serialName;
+    }
 
-	public Long getId() {
-		return id;
-	}
+    public void setSerialName(String serialName) {
+        this.serialName = serialName;
+    }
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    public String getDescription() {
+        return description;
+    }
 
-	public String getIsbn() {
-		return isbn;
-	}
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
-	public void setIsbn(String isbn) {
-		this.isbn = isbn;
-	}
+    public Set<Author> getAuthors() {
+        return authors;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public void setAuthors(Set<Author> authors) {
+        this.authors = authors;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public Set<Category> getCategories() {
+        return categories;
+    }
 
-	public String getSerialName() {
-		return serialName;
-	}
+    public void setCategories(Set<Category> categories) {
+        this.categories = categories;
+    }
 
-	public void setSerialName(String serialName) {
-		this.serialName = serialName;
-	}
+    public Set<Publisher> getPublishers() {
+        return publishers;
+    }
 
-	public String getDescription() {
-		return description;
-	}
+    public void setPublishers(Set<Publisher> publishers) {
+        this.publishers = publishers;
+    }
 
-	public void setDescription(String description) {
-		this.description = description;
-	}
+    public Book() {
+        super();
+    }
 
-	public Set<Author> getAuthors() {
-		return authors;
-	}
+    public Book(String isbn, String name, String serialName, String description) {
+        this.isbn = isbn;
+        this.name = name;
+        this.serialName = serialName;
+        this.description = description;
+    }
 
-	public void setAuthors(Set<Author> authors) {
-		this.authors = authors;
-	}
+    public void addAuthors(Author author) {
+        authors.add(author);
+        author.getBooks().add(this);
+    }
 
-	public Set<Category> getCategories() {
-		return categories;
-	}
+    public void addCategories(Category category) {
+        categories.add(category);
+        category.getBooks().add(this);
+    }
 
-	public void setCategories(Set<Category> categories) {
-		this.categories = categories;
-	}
+    public void addPublishers(Publisher publisher) {
+        publishers.add(publisher);
+        publisher.getBooks().add(this);
+    }
 
-	public Set<Publisher> getPublishers() {
-		return publishers;
-	}
+    public Set<Author> getAuthors() {
+        return authors;
+    }
 
-	public void setPublishers(Set<Publisher> publishers) {
-		this.publishers = publishers;
-	}
+    public Set<Category> getCategories() {
+        return categories;
+    }
 
-	public Book() {
-		super();
-	}
+    public String getDescription() {
+        return description;
+    }
 
+    public Long getId() {
+        return id;
+    }
+
+    public String getIsbn() {
+        return isbn;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Set<Publisher> getPublishers() {
+        return publishers;
+    }
+
+    public String getSerialName() {
+        return serialName;
+    }
+
+    public void removeAuthors(Author author) {
+        this.authors.remove(author);
+        author.getBooks().remove(this);
+    }
+
+    public void removeCategories(Category category) {
+        this.categories.remove(category);
+        category.getBooks().remove(this);
+    }
+
+    public void removePublishers(Publisher publisher) {
+        this.publishers.remove(publisher);
+        publisher.getBooks().remove(this);
+    }
+
+    public void setAuthors(Set<Author> authors) {
+        this.authors = authors;
+    }
+
+    public void setCategories(Set<Category> categories) {
+        this.categories = categories;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setIsbn(String isbn) {
+        this.isbn = isbn;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setPublishers(Set<Publisher> publishers) {
+        this.publishers = publishers;
+    }
+
+    public void setSerialName(String serialName) {
+        this.serialName = serialName;
+    }
 }
