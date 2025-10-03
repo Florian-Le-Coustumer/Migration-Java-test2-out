@@ -1,65 +1,63 @@
 package com.knf.dev.librarymanagementsystem;
 
-import java.util.Arrays;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.knf.dev.librarymanagementsystem.entity.Author;
-import com.knf.dev.librarymanagementsystem.entity.Book;
-import com.knf.dev.librarymanagementsystem.entity.Category;
-import com.knf.dev.librarymanagementsystem.entity.Publisher;
-import com.knf.dev.librarymanagementsystem.entity.Role;
-import com.knf.dev.librarymanagementsystem.entity.User;
-import com.knf.dev.librarymanagementsystem.repository.UserRepository;
-import com.knf.dev.librarymanagementsystem.service.BookService;
+import com.opencsv.CSVReader;
+import com.opencsv.CSVWriter;
+
+import com.itextpdf.text.Document;
+import com.itextpdf.text.pdf.PdfWriter;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+
+import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.Optional;
 
 @SpringBootApplication
 public class Application {
 
-	@Autowired
-	private BCryptPasswordEncoder passwordEncoder;
+    @Autowired
+    private BCryptPasswordEncoder passwordEncoder;
 
-	@Autowired
-	private BookService bookService;
+    @Autowired
+    private BookService bookService;
 
-	@Autowired
-	private UserRepository userRepository;
+    @Autowired
+    private UserRepository userRepository;
 
-	public static void main(String[] args) {
-		SpringApplication.run(Application.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
 
-	@Bean
-	public CommandLineRunner initialCreate() {
-		return (args) -> {
+    public static List<PublisherRecord> publisherModelToVo(List<Publisher> publishers) {
+        return publishers.stream()
+                .map(publisher -> new PublisherRecord(
+                        publisher.getId(),
+                        publisher.getName()))
+                .toList();
+    }
 
-			var book = new Book("AP1287", "Spring in Action ", "CXEF12389", "Book description");
-			book.addAuthors(new Author("Matt", "dummy description"));
-			book.addCategories(new Category("Dummy categary"));
-			book.addPublishers(new Publisher("Dummy publisher"));
-			bookService.createBook(book);
-
-			var book1 = new Book("BP567#R", "Spring Microservices", "KCXEF12389", "Description1");
-			book1.addAuthors(new Author("Maxwell", "Test description1"));
-			book1.addCategories(new Category("New category"));
-			book1.addPublishers(new Publisher("publisher2"));
-			bookService.createBook(book1);
-
-			var book2 = new Book("GH67F#", "Spring Boot", "UV#JH", "description2");
-			book2.addAuthors(new Author("Josh Lang", "Test description2"));
-			book2.addCategories(new Category("Spring category"));
-			book2.addPublishers(new Publisher("publisher3"));
-			bookService.createBook(book2);
-
-			var user = new User("admin", "admin", "admin@admin.in", passwordEncoder.encode("Temp123"),
-					Arrays.asList(new Role("ROLE_ADMIN")));
-			userRepository.save(user);
-
-		};
-	}
+    public static List<PublisherRecord> publisherModelToVo(List<Publisher> publishers) {
+        return publishers.stream()
+                .map(publisher -> new PublisherRecord(
+                        publisher.getId(),
+                        publisher.getName()))
+                .toList();
+    }
 }
